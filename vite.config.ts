@@ -50,10 +50,10 @@ export default defineConfig(({mode}) => {
       // Тот же путь /ors/, что и в продакшене, только здесь ключ подставляет
       // dev-сервер, а не nginx.
       proxy: {
-        "/ors": {
-          target: "https://api.openrouteservice.org",
+        "/ors/": {
+          target: "https://api.heigit.org",
           changeOrigin: true,
-          rewrite: (path: string) => path.replace(/^\/ors/, ""),
+          rewrite: (path: string) => path.replace(/^\/ors\//, "/openrouteservice/"),
           headers: {Authorization: env.ORS_API_KEY ?? ""}
         }
       }

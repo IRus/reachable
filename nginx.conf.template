@@ -4,7 +4,7 @@
 # подстановку одной переменной, чтобы посторонняя переменная окружения ничего
 # здесь не подменила.
 
-# Через этот резолвер разрешается ровно одно имя — api.openrouteservice.org,
+# Через этот резолвер разрешается ровно одно имя — api.heigit.org,
 # внутренних имён здесь нет. Поэтому берём публичные серверы, а не встроенный
 # DNS Docker (127.0.0.11): тот существует только в пользовательских сетях, и с
 # ним образ нельзя запустить обычным docker run.
@@ -31,12 +31,15 @@ server {
     # при старте и держит адрес до перезапуска, а с переменной перечитывает его
     # по TTL резолвера. Тот же приём используется в ingress ibragimov.by.
     # Побочный эффект: nginx перестаёт сам срезать префикс, его срезает rewrite.
-    set $ors_upstream https://api.openrouteservice.org;
-    rewrite ^/ors/(.*)$ /$1 break;
+    set $ors_upstream https://api.heigit.org;
+    rewrite ^/ors/(.*)$ /openrouteservice/$1 break;
     proxy_pass $ors_upstream;
 
     proxy_ssl_server_name on;
-    proxy_set_header Host api.openrouteservice.org;
+    proxy_ssl_verify on;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_ssl_verify_depth 4;
+    proxy_set_header Host $proxy_host;
     proxy_set_header Authorization "${ORS_API_KEY}";
     proxy_set_header Accept application/geo+json;
 
